@@ -9,6 +9,19 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Rojo del logo de ArcoMob. Lo usa el CRM (único acento sobre blancos y grises).
+        brand: {
+          50: '#fef2f2',
+          100: '#fde3e4',
+          200: '#fbcbcd',
+          300: '#f6a1a5',
+          400: '#ee6a71',
+          500: '#e3323b',
+          600: '#e1141e',
+          700: '#bb0f18',
+          800: '#9a1118',
+          900: '#80141a',
+        },
         primary: {
           50: '#f0f9ff',
           100: '#e0f2fe',

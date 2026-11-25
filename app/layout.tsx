@@ -5,6 +5,7 @@ import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 import Footer from '@/components/Footer'
 import WhatsAppButton from '@/components/WhatsAppButton'
+import PublicSiteChrome from '@/components/PublicSiteChrome'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -60,8 +61,10 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
         {children}
-        <Footer />
-        <WhatsAppButton />
+        <PublicSiteChrome>
+          <Footer />
+          <WhatsAppButton />
+        </PublicSiteChrome>
         <Analytics />
         <Script
           strategy="afterInteractive"
