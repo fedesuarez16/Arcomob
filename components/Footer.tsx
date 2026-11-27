@@ -3,6 +3,11 @@
 import Link from 'next/link'
 import Image from 'next/image'
 
+const ADDRESS = 'Camino de Cintura 2552, B1838 Luis Guillon, Provincia de Buenos Aires'
+const MAPS_EMBED_URL =
+  'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3277.111577279761!2d-58.460223000000006!3d-34.77796629999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6a77ad98e69eb76d%3A0x6276c2a114cdf23a!2sArcomob!5e0!3m2!1ses!2sar!4v1795760186046!5m2!1ses!2sar'
+const MAPS_LINK_URL = 'https://share.google/UGW7649F18sYaS5RD'
+
 export default function Footer() {
   const currentYear = new Date().getFullYear()
 
@@ -204,12 +209,29 @@ export default function Footer() {
                     d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                   />
                 </svg>
-                <span className="text-sm text-gray-400">
-                  Camino de Cintura 2552, B1838 Luis Guillon, Provincia de Buenos Aires
-                </span>
+                <a
+                  href={MAPS_LINK_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-gray-400 hover:text-white transition-colors duration-200"
+                >
+                  {ADDRESS}
+                </a>
               </li>
             </ul>
           </div>
+        </div>
+
+        {/* Google Maps */}
+        <div className="mb-8 lg:mb-12 overflow-hidden rounded-lg border border-gray-800">
+          <iframe
+            title="Ubicación de ArcoMob en Google Maps"
+            src={MAPS_EMBED_URL}
+            className="w-full h-64 lg:h-80 border-0"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+          />
         </div>
 
         {/* Bottom Bar */}
