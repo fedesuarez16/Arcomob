@@ -125,4 +125,13 @@ export type WhatsAppTemplate = {
   variableCount: number
 }
 
+// Plantilla con su estado de revisión de Meta (pantalla "Plantillas").
+export type ManagedTemplate = WhatsAppTemplate & {
+  status: string
+  reason: string | null
+  header: string | null
+  footer: string | null
+  updatedAt: string | null
+}
+
 export const WEEKDAY_LABELS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'] as const

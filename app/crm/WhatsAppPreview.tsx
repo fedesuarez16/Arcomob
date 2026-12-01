@@ -1,7 +1,17 @@
 import { renderPreview } from '@/lib/crm/schedule'
 
 // Así lo ve el cliente en su teléfono. {nombre} se muestra con un nombre de ejemplo.
-export default function WhatsAppPreview({ text, variables }: { text: string; variables: string[] }) {
+export default function WhatsAppPreview({
+  text,
+  variables,
+  header,
+  footer,
+}: {
+  text: string
+  variables: string[]
+  header?: string | null
+  footer?: string | null
+}) {
   const body = text ? renderPreview(text, variables.map((v) => v.replaceAll('{nombre}', 'Juan') || '…')) : ''
   return (
     <div className="mx-auto w-full max-w-[280px] rounded-[2.2rem] bg-neutral-900 p-2.5 shadow-xl">
@@ -19,7 +29,9 @@ export default function WhatsAppPreview({ text, variables }: { text: string; var
         <div className="flex min-h-[300px] flex-col justify-end gap-2 p-3">
           {body ? (
             <div className="max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-tl-md bg-white px-3 py-2 text-[13px] leading-snug text-neutral-800 shadow-sm">
+              {header && <p className="mb-1 font-semibold text-neutral-900">{header}</p>}
               {body}
+              {footer && <p className="mt-1.5 text-[11px] text-neutral-400">{footer}</p>}
               <p className="mt-1 text-right text-[10px] text-neutral-400">10:30</p>
             </div>
           ) : (

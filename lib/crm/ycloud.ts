@@ -1,6 +1,7 @@
 // Cliente de la API de WhatsApp de YCloud. SOLO servidor.
 // Docs: https://docs.ycloud.com/reference/whatsapp-messaging-examples
-import type { WhatsAppTemplate } from './types'
+import { buildCreatePayload, type TemplateDraft } from './template-draft'
+import type { ManagedTemplate, WhatsAppTemplate } from './types'
 
 const API = 'https://api.ycloud.com/v2'
 
@@ -58,20 +59,73 @@ export async function sendTemplate(
 }
 
 type RawTemplate = {
+  wabaId?: string
   name: string
   language: string
   category: string
   status: string
-  components?: { type: string; text?: string }[]
+  reason?: string
+  qualityRating?: string
+  updateTime?: string
+  createTime?: string
+  components?: { type: string; text?: string; format?: string }[]
+}
+
+async function fetchAllTemplates(): Promise<RawTemplate[]> {
+  const items: RawTemplate[] = []
+  for (let page = 1; page <= 10; page++) {
+    const res = await ycloudFetch<{ items?: RawTemplate[] }>(`/whatsapp/templates?limit=100&page=${page}`)
+    const batch = res?.items ?? []
+    items.push(...batch)
+    if (batch.length < 100) break
+  }
+  return items
+}
+
+function toTemplate(t: RawTemplate): WhatsAppTemplate {
+  const body = t.components?.find((c) => c.type === 'BODY')?.text ?? ''
+  const variableCount = new Set(body.match(/\{\{\d+\}\}/g) ?? []).size
+  return { name: t.name, language: t.language, category: t.category, body, variableCount }
 }
 
 export async function listApprovedTemplates(): Promise<WhatsAppTemplate[]> {
-  const res = await ycloudFetch<{ items?: RawTemplate[] }>('/whatsapp/templates?limit=100')
-  return (res?.items ?? [])
-    .filter((t) => t.status === 'APPROVED')
-    .map((t) => {
-      const body = t.components?.find((c) => c.type === 'BODY')?.text ?? ''
-      const variableCount = new Set(body.match(/\{\{\d+\}\}/g) ?? []).size
-      return { name: t.name, language: t.language, category: t.category, body, variableCount }
-    })
+  return (await fetchAllTemplates()).filter((t) => t.status === 'APPROVED').map(toTemplate)
+}
+
+// Todas las plantillas con su estado de revisión, para la pantalla "Plantillas".
+export async function listTemplatesWithStatus(): Promise<ManagedTemplate[]> {
+  return (await fetchAllTemplates())
+    .filter((t) => t.status !== 'DELETED')
+    .map((t) => ({
+      ...toTemplate(t),
+      status: t.status,
+      reason: t.reason && t.reason !== 'NONE' ? t.reason : null,
+      header: t.components?.find((c) => c.type === 'HEADER' && c.format === 'TEXT')?.text ?? null,
+      footer: t.components?.find((c) => c.type === 'FOOTER')?.text ?? null,
+      updatedAt: t.updateTime ?? t.createTime ?? null,
+    }))
+    .sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''))
+}
+
+// La cuenta de WhatsApp Business (WABA) a la que se suben las plantillas.
+// YCLOUD_WABA_ID si está; si no, se toma de las plantillas existentes.
+async function resolveWabaId(): Promise<string> {
+  if (process.env.YCLOUD_WABA_ID) return process.env.YCLOUD_WABA_ID
+  const any = (await fetchAllTemplates()).find((t) => t.wabaId)
+  if (!any?.wabaId) throw new Error('Falta la variable YCLOUD_WABA_ID (ID de la cuenta de WhatsApp Business).')
+  return any.wabaId
+}
+
+// Crea la plantilla y la manda a revisión de Meta. Devuelve el estado inicial (normalmente PENDING).
+export async function createTemplate(draft: TemplateDraft): Promise<{ status: string; reason: string | null }> {
+  const payload = buildCreatePayload(draft, await resolveWabaId())
+  const res = await ycloudFetch<RawTemplate>('/whatsapp/templates', { method: 'POST', body: JSON.stringify(payload) })
+  return { status: res?.status ?? 'PENDING', reason: res?.reason && res.reason !== 'NONE' ? res.reason : null }
+}
+
+export async function deleteTemplate(name: string, language: string): Promise<void> {
+  const wabaId = await resolveWabaId()
+  await ycloudFetch(`/whatsapp/templates/${encodeURIComponent(wabaId)}/${encodeURIComponent(name)}/${encodeURIComponent(language)}`, {
+    method: 'DELETE',
+  })
 }

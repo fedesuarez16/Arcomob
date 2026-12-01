@@ -7,7 +7,7 @@ import TemplatePicker, { EMPTY_TEMPLATE, isTemplateComplete, type TemplateValue 
 import { buttonClass, cardClass, inputClass } from '../../ui'
 import { useAction } from '../../useAction'
 import { saveSteps } from '../actions'
-import WhatsAppPreview from './WhatsAppPreview'
+import WhatsAppPreview from '../../WhatsAppPreview'
 
 type DraftStep = TemplateValue & { key: string; wait_days: number }
 
@@ -201,7 +201,12 @@ export default function SequenceEditor({
             )}
 
             <div>
-              <p className="mb-2 text-sm font-medium text-neutral-700">Plantilla de WhatsApp</p>
+              <div className="mb-2 flex items-baseline justify-between gap-3">
+                <p className="text-sm font-medium text-neutral-700">Plantilla de WhatsApp</p>
+                <a href="/crm/plantillas/nueva" target="_blank" className="text-xs font-medium text-neutral-500 hover:text-neutral-900 hover:underline">
+                  + Crear plantilla nueva
+                </a>
+              </div>
               <TemplatePicker
                 key={current.key}
                 templates={templates}

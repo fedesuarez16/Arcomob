@@ -34,6 +34,13 @@ export const ChartIcon = (p: IconProps) => (
   </Icon>
 )
 
+export const TemplateIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="4.5" y="3.5" width="15" height="17" rx="2.5" />
+    <path d="M8.5 8h7M8.5 12h7M8.5 16h4" />
+  </Icon>
+)
+
 export const ChatIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H9l-5 4z" />
