@@ -2,6 +2,7 @@
 
 import type { WhatsAppTemplate } from '@/lib/crm/types'
 import { renderPreview } from '@/lib/crm/schedule'
+import ImageUpload from './ImageUpload'
 import { inputClass } from './ui'
 
 export type TemplateValue = {
@@ -9,9 +10,17 @@ export type TemplateValue = {
   template_language: string
   variables: string[]
   preview: string
+  // null = la plantilla no lleva imagen; '' = lleva imagen y falta subirla.
+  header_image_url: string | null
 }
 
-export const EMPTY_TEMPLATE: TemplateValue = { template_name: '', template_language: 'es', variables: [], preview: '' }
+export const EMPTY_TEMPLATE: TemplateValue = {
+  template_name: '',
+  template_language: 'es',
+  variables: [],
+  preview: '',
+  header_image_url: null,
+}
 
 // Con plantillas de YCloud: se elige de la lista. Sin ellas (YCloud caído o sin configurar): nombre a mano.
 export default function TemplatePicker({
@@ -38,6 +47,7 @@ export default function TemplatePicker({
       template_language: t.language,
       variables: Array.from({ length: t.variableCount }, (_, i) => value.variables[i] ?? (i === 0 ? '{nombre}' : '')),
       preview: t.body,
+      header_image_url: t.hasImageHeader ? (value.header_image_url || t.headerImageExample || '') : null,
     })
   }
 
@@ -95,6 +105,22 @@ export default function TemplatePicker({
           >
             + Agregar variable
           </button>
+          <label className="col-span-2 flex items-center gap-2 text-xs text-neutral-600">
+            <input
+              type="checkbox"
+              checked={value.header_image_url !== null}
+              onChange={(e) => onChange({ ...value, header_image_url: e.target.checked ? '' : null })}
+              disabled={disabled}
+            />
+            La plantilla lleva imagen en el encabezado
+          </label>
+        </div>
+      )}
+
+      {value.header_image_url !== null && (
+        <div className="rounded-xl bg-neutral-50 p-3 ring-1 ring-inset ring-neutral-200">
+          <p className="mb-2 text-sm font-medium text-neutral-700">Imagen del encabezado</p>
+          <ImageUpload value={value.header_image_url} onChange={(url) => onChange({ ...value, header_image_url: url })} disabled={disabled} />
         </div>
       )}
 
@@ -126,5 +152,10 @@ export default function TemplatePicker({
 }
 
 export function isTemplateComplete(value: TemplateValue) {
-  return Boolean(value.template_name && value.template_language && value.variables.every((v) => v.trim()))
+  return Boolean(
+    value.template_name &&
+      value.template_language &&
+      value.variables.every((v) => v.trim()) &&
+      value.header_image_url !== '',
+  )
 }

@@ -69,6 +69,7 @@ export type CampaignStep = {
   template_language: string
   variables: string[]
   preview: string | null
+  header_image_url: string | null
 }
 
 export type CampaignContactStatus = 'pendiente' | 'en_curso' | 'respondio' | 'completado' | 'fallido' | 'baja'
@@ -96,6 +97,7 @@ export type FollowupRule = {
   template_language: string
   variables: string[]
   preview: string | null
+  header_image_url: string | null
   lead_statuses: string[]
   only_qualified: boolean
   send_days: number[]
@@ -123,6 +125,8 @@ export type WhatsAppTemplate = {
   category: string
   body: string
   variableCount: number
+  hasImageHeader: boolean
+  headerImageExample: string | null
 }
 
 // Plantilla con su estado de revisión de Meta (pantalla "Plantillas").

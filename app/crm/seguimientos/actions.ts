@@ -16,6 +16,7 @@ import {
   cleanText,
   intInRange,
   optionalText,
+  optionalImageUrl,
   templateRef,
   timeOfDay,
   variablesList,
@@ -74,6 +75,7 @@ export type RuleInput = {
   template_language: string
   variables: string[]
   preview: string
+  header_image_url: string | null
   lead_statuses: string[]
   only_qualified: boolean
   send_days: number[]
@@ -100,6 +102,7 @@ export async function saveRuleAction(input: RuleInput) {
       template_language: ref.language,
       variables: variablesList(input.variables),
       preview: optionalText(input.preview),
+      header_image_url: optionalImageUrl(input.header_image_url),
       lead_statuses: statuses,
       only_qualified: Boolean(input.only_qualified),
       send_days: weekdays(input.send_days),

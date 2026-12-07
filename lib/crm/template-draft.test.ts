@@ -8,6 +8,7 @@ const draft = (over: Partial<TemplateDraft> = {}): TemplateDraft => ({
   header: '',
   body: 'Hola {{1}}, ¿pudiste ver el presupuesto de revestimientos?',
   footer: '',
+  headerImage: '',
   examples: ['Juan'],
   ...over,
 })
@@ -59,6 +60,22 @@ describe('validateDraft', () => {
     expect(validateDraft(draft({ footer: 'x'.repeat(61) }))).toContain('El pie no puede superar los 60 caracteres.')
     expect(validateDraft(draft({ header: 'x'.repeat(61) }))).toContain('El encabezado no puede superar los 60 caracteres.')
   })
+
+  it('acepta encabezado de imagen con URL https jpg/png', () => {
+    expect(validateDraft(draft({ headerImage: 'https://x.supabase.co/storage/v1/object/public/crm-media/a.jpg' }))).toEqual([])
+  })
+
+  it('rechaza imagen que no sea https .jpg/.jpeg/.png', () => {
+    const msg = 'La imagen tiene que ser un JPG o PNG subido (URL https).'
+    expect(validateDraft(draft({ headerImage: 'http://x.com/a.jpg' }))).toContain(msg)
+    expect(validateDraft(draft({ headerImage: 'https://x.com/a.gif' }))).toContain(msg)
+  })
+
+  it('no deja texto e imagen de encabezado a la vez', () => {
+    expect(validateDraft(draft({ header: 'Hola', headerImage: 'https://x.com/a.png' }))).toContain(
+      'El encabezado es texto o imagen, no las dos cosas.',
+    )
+  })
 })
 
 describe('buildCreatePayload', () => {
@@ -81,5 +98,11 @@ describe('buildCreatePayload', () => {
       { type: 'HEADER', format: 'TEXT', text: 'Novedades' },
       { type: 'BODY', text: 'Llegaron nuevos colores.' },
     ])
+  })
+
+  it('con imagen arma HEADER IMAGE con header_url de ejemplo', () => {
+    const url = 'https://x.supabase.co/storage/v1/object/public/crm-media/a.png'
+    const payload = buildCreatePayload(draft({ headerImage: url, body: 'Mirá los colores.', examples: [] }), 'w')
+    expect(payload.components[0]).toEqual({ type: 'HEADER', format: 'IMAGE', example: { header_url: [url] } })
   })
 })

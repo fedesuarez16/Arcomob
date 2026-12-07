@@ -2,6 +2,8 @@
 // Lógica pura (validación + payload): se usa en el formulario (cliente) y en la server action.
 // Reglas de Meta: nombre en minúsculas/números/_, variables {{1}}..{{n}} consecutivas con ejemplo,
 // el cuerpo no puede empezar ni terminar con variable, encabezado y pie ≤ 60 caracteres.
+// El encabezado es texto (`header`) o imagen (`headerImage`, URL pública ya subida), no las dos cosas.
+import { isTemplateImageUrl } from './media'
 
 export const TEMPLATE_CATEGORIES = ['MARKETING', 'UTILITY'] as const
 export type TemplateCategory = (typeof TEMPLATE_CATEGORIES)[number]
@@ -13,6 +15,7 @@ export type TemplateDraft = {
   header: string
   body: string
   footer: string
+  headerImage: string
   examples: string[]
 }
 
@@ -59,6 +62,10 @@ export function validateDraft(d: TemplateDraft): string[] {
 
   if (d.header.trim().length > MAX_SHORT) errors.push(`El encabezado no puede superar los ${MAX_SHORT} caracteres.`)
   if (/\{\{\d+\}\}/.test(d.header)) errors.push('El encabezado no puede tener variables.')
+  if (d.headerImage.trim()) {
+    if (d.header.trim()) errors.push('El encabezado es texto o imagen, no las dos cosas.')
+    if (!isTemplateImageUrl(d.headerImage.trim())) errors.push('La imagen tiene que ser un JPG o PNG subido (URL https).')
+  }
   if (d.footer.trim().length > MAX_SHORT) errors.push(`El pie no puede superar los ${MAX_SHORT} caracteres.`)
   if (/\{\{\d+\}\}/.test(d.footer)) errors.push('El pie no puede tener variables.')
   return errors
@@ -66,6 +73,7 @@ export function validateDraft(d: TemplateDraft): string[] {
 
 type Component =
   | { type: 'HEADER'; format: 'TEXT'; text: string }
+  | { type: 'HEADER'; format: 'IMAGE'; example: { header_url: string[] } }
   | { type: 'BODY'; text: string; example?: { body_text: string[][] } }
   | { type: 'FOOTER'; text: string }
 
@@ -73,7 +81,11 @@ export function buildCreatePayload(d: TemplateDraft, wabaId: string) {
   const body = d.body.trim()
   const vars = variableNumbers(body)
   const components: Component[] = []
-  if (d.header.trim()) components.push({ type: 'HEADER', format: 'TEXT', text: d.header.trim() })
+  if (d.headerImage.trim()) {
+    components.push({ type: 'HEADER', format: 'IMAGE', example: { header_url: [d.headerImage.trim()] } })
+  } else if (d.header.trim()) {
+    components.push({ type: 'HEADER', format: 'TEXT', text: d.header.trim() })
+  }
   components.push(
     vars.length
       ? { type: 'BODY', text: body, example: { body_text: [d.examples.slice(0, vars.length).map((e) => e.trim())] } }

@@ -84,6 +84,7 @@ export default function TemplatesList({ templates }: { templates: ManagedTemplat
               </div>
 
               <div className="mt-4 flex-1 rounded-xl bg-neutral-50 p-3 text-[13px] leading-snug text-neutral-700 ring-1 ring-inset ring-neutral-100">
+                {t.hasImageHeader && <p className="mb-1 text-xs font-medium text-neutral-500">🖼️ Encabezado con imagen</p>}
                 {t.header && <p className="mb-1 font-semibold text-neutral-900">{t.header}</p>}
                 <p className="line-clamp-5 whitespace-pre-wrap break-words">{t.body}</p>
                 {t.footer && <p className="mt-1.5 text-[11px] text-neutral-400">{t.footer}</p>}

@@ -1,6 +1,7 @@
 // Validaciones de entrada para las server actions del CRM. Los server actions son endpoints
 // públicos (POST): NUNCA confiar en lo que manda el cliente aunque venga de nuestro form.
 import { UserError } from './action-result'
+import { isTemplateImageUrl } from './media'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const TEMPLATE_NAME_RE = /^[a-z0-9_]{1,512}$/
@@ -53,4 +54,12 @@ export function weekdays(value: unknown): number[] {
     throw new UserError('Elegí al menos un día válido.')
   }
   return days
+}
+
+// Imagen de encabezado de la plantilla: null = la plantilla no lleva imagen.
+export function optionalImageUrl(value: unknown): string | null {
+  if (value === null || value === undefined || value === '') return null
+  const url = typeof value === 'string' ? value.trim() : ''
+  if (!url || url.length > 2048 || !isTemplateImageUrl(url)) throw new UserError('La imagen del encabezado no es válida.')
+  return url
 }

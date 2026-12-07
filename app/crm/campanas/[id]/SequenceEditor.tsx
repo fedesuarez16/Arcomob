@@ -36,6 +36,7 @@ export default function SequenceEditor({
           template_language: s.template_language,
           variables: s.variables,
           preview: s.preview ?? '',
+          header_image_url: s.header_image_url,
         }))
       : [{ ...EMPTY_TEMPLATE, key: newKey(), wait_days: 0 }],
   )
@@ -70,12 +71,13 @@ export default function SequenceEditor({
       () =>
         saveSteps(
           campaignId,
-          steps.map(({ wait_days, template_name, template_language, variables, preview }) => ({
+          steps.map(({ wait_days, template_name, template_language, variables, preview, header_image_url }) => ({
             wait_days,
             template_name,
             template_language,
             variables,
             preview,
+            header_image_url,
           })),
         ),
       () => {
@@ -220,7 +222,7 @@ export default function SequenceEditor({
 
           <div>
             <p className="mb-3 text-center text-xs font-medium uppercase tracking-wider text-neutral-400">Así le llega</p>
-            <WhatsAppPreview text={current.preview} variables={current.variables} />
+            <WhatsAppPreview text={current.preview} variables={current.variables} image={current.header_image_url} />
           </div>
         </section>
       </div>

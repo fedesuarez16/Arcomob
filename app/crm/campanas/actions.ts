@@ -20,6 +20,7 @@ import {
   cleanText,
   intInRange,
   optionalText,
+  optionalImageUrl,
   templateRef,
   timeOfDay,
   variablesList,
@@ -85,7 +86,14 @@ export async function setCampaignStatus(id: string, status: 'activa' | 'pausada'
 
 export async function saveSteps(
   id: string,
-  steps: { wait_days: number; template_name: string; template_language: string; variables: string[]; preview: string }[],
+  steps: {
+    wait_days: number
+    template_name: string
+    template_language: string
+    variables: string[]
+    preview: string
+    header_image_url: string | null
+  }[],
 ) {
   return toResult(async () => {
     assertUuid(id, 'Campaña')
@@ -99,6 +107,7 @@ export async function saveSteps(
         template_language: ref.language,
         variables: variablesList(s.variables),
         preview: optionalText(s.preview),
+        header_image_url: optionalImageUrl(s.header_image_url),
       }
     })
     await replaceSteps(id, clean)

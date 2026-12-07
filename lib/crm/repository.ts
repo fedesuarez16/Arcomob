@@ -44,6 +44,16 @@ export function logMessage(args: {
   })
 }
 
+// Apaga el bot de n8n para este número: el agente consulta `conversation_flags` antes de
+// responder y, si hay fila, no contesta. Se usa cuando interviene un humano.
+export async function pauseBot(phone: string) {
+  await supabaseFetch('conversation_flags?on_conflict=phone_number', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ phone_number: phone, reason: 'humano', source: 'crm' }),
+  })
+}
+
 export function getConversations(): Promise<Conversation[]> {
   return supabaseJson<Conversation[]>('crm_conversations?select=*&order=last_at.desc&limit=300')
 }

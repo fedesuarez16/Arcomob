@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useMemo, useRef, useState } from 'react'
 import { toTemplateName, validateDraft, variableNumbers, type TemplateCategory } from '@/lib/crm/template-draft'
 import { PlusIcon } from '../../icons'
+import ImageUpload from '../../ImageUpload'
 import { buttonClass, cardClass, inputClass, secondaryButtonClass } from '../../ui'
 import { useAction } from '../../useAction'
 import WhatsAppPreview from '../../WhatsAppPreview'
@@ -27,6 +28,13 @@ const QUICK_VARS = [
   { label: 'Otro dato', example: '' },
 ]
 
+const HEADER_TYPES = [
+  { value: 'none', label: 'Sin encabezado' },
+  { value: 'text', label: 'Texto' },
+  { value: 'image', label: 'Imagen' },
+] as const
+type HeaderType = (typeof HEADER_TYPES)[number]['value']
+
 const label = 'mb-1.5 block text-sm font-medium text-neutral-700'
 const hint = 'mt-1 text-xs text-neutral-400'
 
@@ -38,7 +46,9 @@ export default function TemplateForm() {
   const [nameTouched, setNameTouched] = useState(false)
   const [category, setCategory] = useState<TemplateCategory>('MARKETING')
   const [language, setLanguage] = useState('es_AR')
+  const [headerType, setHeaderType] = useState<HeaderType>('none')
   const [header, setHeader] = useState('')
+  const [headerImage, setHeaderImage] = useState('')
   const [body, setBody] = useState('')
   const [footer, setFooter] = useState('')
   const [examples, setExamples] = useState<string[]>([])
@@ -46,8 +56,20 @@ export default function TemplateForm() {
   const { run, isPending, error } = useAction()
 
   const vars = useMemo(() => variableNumbers(body), [body])
-  const draft = { name, category, language, header, body, footer, examples }
-  const errors = validateDraft(draft)
+  const draft = {
+    name,
+    category,
+    language,
+    header: headerType === 'text' ? header : '',
+    headerImage: headerType === 'image' ? headerImage : '',
+    body,
+    footer,
+    examples,
+  }
+  const errors = [
+    ...(headerType === 'image' && !headerImage ? ['Subí la imagen del encabezado.'] : []),
+    ...validateDraft(draft),
+  ]
 
   function onTitle(v: string) {
     setTitle(v)
@@ -148,12 +170,42 @@ export default function TemplateForm() {
         {/* 2. Contenido */}
         <section className={`${cardClass} space-y-5 p-6`}>
           <h2 className="text-base font-semibold text-neutral-900">2. El mensaje</h2>
-          <div>
-            <label className={label} htmlFor="t-header">
+          <fieldset>
+            <legend className={label}>
               Encabezado <span className="font-normal text-neutral-400">(opcional)</span>
-            </label>
-            <input id="t-header" value={header} onChange={(e) => setHeader(e.target.value)} maxLength={60} placeholder="Ej: Novedades ArcoMob" className={`${inputClass} w-full`} />
-          </div>
+            </legend>
+            <div className="mb-3 inline-flex rounded-lg bg-neutral-100 p-1">
+              {HEADER_TYPES.map((h) => (
+                <button
+                  key={h.value}
+                  type="button"
+                  onClick={() => setHeaderType(h.value)}
+                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                    headerType === h.value ? 'bg-white text-neutral-900 shadow-sm' : 'text-neutral-500 hover:text-neutral-900'
+                  }`}
+                >
+                  {h.label}
+                </button>
+              ))}
+            </div>
+            {headerType === 'text' && (
+              <input
+                id="t-header"
+                aria-label="Texto del encabezado"
+                value={header}
+                onChange={(e) => setHeader(e.target.value)}
+                maxLength={60}
+                placeholder="Ej: Novedades ArcoMob"
+                className={`${inputClass} w-full`}
+              />
+            )}
+            {headerType === 'image' && (
+              <>
+                <ImageUpload value={headerImage} onChange={setHeaderImage} disabled={isPending} />
+                <p className={hint}>Es la imagen de ejemplo para Meta y la que se usa por defecto en campañas (se puede cambiar en cada paso).</p>
+              </>
+            )}
+          </fieldset>
 
           <div>
             <div className="mb-1.5 flex flex-wrap items-end justify-between gap-2">
@@ -251,7 +303,13 @@ export default function TemplateForm() {
       {/* Vista previa */}
       <aside className="lg:sticky lg:top-6 lg:self-start">
         <p className="mb-3 text-center text-xs font-medium uppercase tracking-wider text-neutral-400">Así le llega</p>
-        <WhatsAppPreview text={body} variables={vars.map((n) => examples[n - 1] ?? '')} header={header} footer={footer} />
+        <WhatsAppPreview
+          text={body}
+          variables={vars.map((n) => examples[n - 1] ?? '')}
+          header={draft.header}
+          image={headerType === 'image' ? headerImage : null}
+          footer={footer}
+        />
         <div className="mt-5 space-y-2 rounded-xl bg-white p-4 text-xs text-neutral-500 ring-1 ring-neutral-200">
           <p className="font-semibold text-neutral-700">Para que Meta la apruebe</p>
           <p>• Que se entienda quién escribe (nombrá a ArcoMob).</p>

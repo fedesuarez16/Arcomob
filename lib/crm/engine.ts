@@ -63,6 +63,7 @@ async function runCampaign(campaign: Campaign, now: Date) {
         name: step.template_name,
         language: step.template_language,
         values,
+        headerImage: step.header_image_url,
       })
       await logMessage({
         phone: contact.lead.phone_number,
@@ -122,6 +123,7 @@ export async function runFollowups(now = new Date()): Promise<RunReport> {
           name: rule.template_name,
           language: rule.template_language,
           values,
+          headerImage: rule.header_image_url,
         })
         await logMessage({
           phone: lead.phone_number,

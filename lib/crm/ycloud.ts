@@ -1,5 +1,6 @@
 // Cliente de la API de WhatsApp de YCloud. SOLO servidor.
 // Docs: https://docs.ycloud.com/reference/whatsapp-messaging-examples
+import { buildSendComponents } from './media'
 import { buildCreatePayload, type TemplateDraft } from './template-draft'
 import type { ManagedTemplate, WhatsAppTemplate } from './types'
 
@@ -40,12 +41,10 @@ export async function sendText(to: string, body: string): Promise<SendResult> {
 
 export async function sendTemplate(
   to: string,
-  template: { name: string; language: string; values: string[] },
+  template: { name: string; language: string; values: string[]; headerImage?: string | null },
 ): Promise<SendResult> {
   const { from } = ycloudConfig()
-  const components = template.values.length
-    ? [{ type: 'body', parameters: template.values.map((text) => ({ type: 'text', text })) }]
-    : undefined
+  const components = buildSendComponents(template.values, template.headerImage ?? null)
   const res = await ycloudFetch<SendResponse>('/whatsapp/messages/sendDirectly', {
     method: 'POST',
     body: JSON.stringify({
@@ -68,7 +67,7 @@ type RawTemplate = {
   qualityRating?: string
   updateTime?: string
   createTime?: string
-  components?: { type: string; text?: string; format?: string }[]
+  components?: { type: string; text?: string; format?: string; example?: { header_url?: string[] } }[]
 }
 
 async function fetchAllTemplates(): Promise<RawTemplate[]> {
@@ -85,7 +84,18 @@ async function fetchAllTemplates(): Promise<RawTemplate[]> {
 function toTemplate(t: RawTemplate): WhatsAppTemplate {
   const body = t.components?.find((c) => c.type === 'BODY')?.text ?? ''
   const variableCount = new Set(body.match(/\{\{\d+\}\}/g) ?? []).size
-  return { name: t.name, language: t.language, category: t.category, body, variableCount }
+  const header = t.components?.find((c) => c.type === 'HEADER')
+  const hasImageHeader = header?.format === 'IMAGE'
+  return {
+    name: t.name,
+    language: t.language,
+    category: t.category,
+    body,
+    variableCount,
+    hasImageHeader,
+    // La URL de ejemplo con la que se creó: sirve como imagen por defecto al usarla.
+    headerImageExample: hasImageHeader ? (header?.example?.header_url?.[0] ?? null) : null,
+  }
 }
 
 export async function listApprovedTemplates(): Promise<WhatsAppTemplate[]> {

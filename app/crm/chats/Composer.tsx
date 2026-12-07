@@ -82,6 +82,7 @@ export default function Composer({
                   language: template.template_language,
                   values: template.variables,
                   preview: template.preview,
+                  headerImage: template.header_image_url,
                 }),
               () => setTemplate(EMPTY_TEMPLATE),
             )
