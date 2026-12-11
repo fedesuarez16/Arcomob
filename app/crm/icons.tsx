@@ -124,3 +124,12 @@ export const PauseIcon = (p: IconProps) => (
     <path d="M9 5.5v13M15 5.5v13" />
   </Icon>
 )
+
+export const ListIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M9 6h11M9 12h11M9 18h11" />
+    <circle cx="4.5" cy="6" r="1" />
+    <circle cx="4.5" cy="12" r="1" />
+    <circle cx="4.5" cy="18" r="1" />
+  </Icon>
+)

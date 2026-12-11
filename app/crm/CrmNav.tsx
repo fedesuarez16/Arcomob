@@ -3,12 +3,13 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { ChartIcon, ChatIcon, ClockIcon, CloseIcon, ExternalIcon, MegaphoneIcon, MenuIcon, TemplateIcon, UsersIcon } from './icons'
+import { ChartIcon, ChatIcon, ClockIcon, CloseIcon, ExternalIcon, ListIcon, MegaphoneIcon, MenuIcon, TemplateIcon, UsersIcon } from './icons'
 
 export const TABS = [
   { href: '/crm/dashboard', label: 'Dashboard', Icon: ChartIcon },
   { href: '/crm', label: 'Leads', Icon: UsersIcon, exact: true },
   { href: '/crm/chats', label: 'Chats', Icon: ChatIcon },
+  { href: '/crm/listas', label: 'Listas', Icon: ListIcon },
   { href: '/crm/campanas', label: 'Campañas', Icon: MegaphoneIcon },
   { href: '/crm/plantillas', label: 'Plantillas', Icon: TemplateIcon },
   { href: '/crm/seguimientos', label: 'Seguimientos', Icon: ClockIcon },

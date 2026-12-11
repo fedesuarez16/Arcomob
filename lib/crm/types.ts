@@ -138,4 +138,19 @@ export type ManagedTemplate = WhatsAppTemplate & {
   updatedAt: string | null
 }
 
+// Lista de contactos armada a mano, para mandarle una campaña de una.
+export type ContactList = {
+  id: string
+  name: string
+  created_at: string
+  member_count: number
+}
+
+export type ContactListMember = {
+  lead_id: string
+  note: string | null
+  added_at: string
+  lead: { id: string; phone_number: string; customer_name: string | null; status: string; opted_out: boolean } | null
+}
+
 export const WEEKDAY_LABELS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'] as const
