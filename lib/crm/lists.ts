@@ -88,3 +88,14 @@ export async function addContactsToList(listId: string, contacts: ImportedContac
   ])
   return { added: rows.length, created: missing.length }
 }
+
+// Suma leads que ya están en el CRM (elegidos en el buscador). Si ya estaban en la lista, no se tocan.
+export async function addLeadIdsToList(listId: string, leadIds: string[]): Promise<number> {
+  if (!leadIds.length) return 0
+  const inserted = await supabaseJson<unknown[]>('contact_list_members?on_conflict=list_id,lead_id', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=ignore-duplicates,return=representation' },
+    body: JSON.stringify(leadIds.map((lead_id) => ({ list_id: listId, lead_id }))),
+  })
+  return inserted.length
+}

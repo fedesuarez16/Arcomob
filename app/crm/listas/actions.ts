@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { toResult, UserError } from '@/lib/crm/action-result'
 import { parseContactLines } from '@/lib/crm/contact-import'
-import { addContactsToList, createList, deleteList, getListLeadIds, removeListMember } from '@/lib/crm/lists'
+import { addContactsToList, addLeadIdsToList, createList, deleteList, getListLeadIds, removeListMember } from '@/lib/crm/lists'
 import { createCampaign, enrollLeadIds } from '@/lib/crm/repository'
 import { assertUuid, cleanText } from '@/lib/crm/validation'
 
@@ -51,6 +51,17 @@ export async function importContactsAction(id: string, text: string) {
     )
     refresh(id)
     return { ...result, invalid: invalid.slice(0, 50) }
+  })
+}
+
+export async function addLeadsAction(id: string, leadIds: string[]) {
+  return toResult(async () => {
+    assertUuid(id, 'Lista')
+    if (!Array.isArray(leadIds) || leadIds.length === 0) throw new UserError('Elegí al menos un contacto.')
+    if (leadIds.length > 1000) throw new UserError('Podés agregar hasta 1000 contactos por vez.')
+    const added = await addLeadIdsToList(id, leadIds.map((l) => assertUuid(l, 'Lead')))
+    refresh(id)
+    return added
   })
 }
 

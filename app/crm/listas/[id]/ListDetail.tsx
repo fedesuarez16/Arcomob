@@ -4,11 +4,12 @@ import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import { parseContactLines } from '@/lib/crm/contact-import'
 import type { ContactList, ContactListMember } from '@/lib/crm/types'
-import { SendIcon } from '../../icons'
+import { PlusIcon, SendIcon } from '../../icons'
+import LeadPickerModal from '../../LeadPickerModal'
 import Modal from '../../Modal'
 import { Badge, buttonClass, cardClass, dangerButtonClass, inputClass, secondaryButtonClass, tdClass, thClass } from '../../ui'
 import { useAction } from '../../useAction'
-import { deleteListAction, importContactsAction, removeMemberAction, sendListToCampaignAction } from '../actions'
+import { addLeadsAction, deleteListAction, importContactsAction, removeMemberAction, sendListToCampaignAction } from '../actions'
 
 type CampaignOption = { id: string; name: string; status: string }
 
@@ -24,7 +25,10 @@ export default function ListDetail({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <SendToCampaign list={list} campaigns={campaigns} />
+        <div className="flex flex-wrap gap-2">
+          <SendToCampaign list={list} campaigns={campaigns} />
+          <AddFromCrm listId={list.id} members={members} />
+        </div>
         <DeleteList id={list.id} />
       </div>
       <ImportBox listId={list.id} />
@@ -95,6 +99,27 @@ function SendToCampaign({ list, campaigns }: { list: ContactList; campaigns: Cam
           </div>
         </form>
       </Modal>
+    </>
+  )
+}
+
+function AddFromCrm({ listId, members }: { listId: string; members: ContactListMember[] }) {
+  const [open, setOpen] = useState(false)
+  const memberIds = useMemo(() => new Set(members.map((m) => m.lead_id)), [members])
+  return (
+    <>
+      <button className={secondaryButtonClass} onClick={() => setOpen(true)}>
+        <PlusIcon className="h-4 w-4" />
+        Agregar contactos del CRM
+      </button>
+      <LeadPickerModal
+        open={open}
+        onClose={() => setOpen(false)}
+        description="Buscá y tildá los leads que querés sumar a esta lista."
+        excludedIds={memberIds}
+        excludedLabel="Ya está en la lista"
+        onAddSelected={(ids) => addLeadsAction(listId, ids)}
+      />
     </>
   )
 }
