@@ -7,12 +7,14 @@ export default function WhatsAppPreview({
   header,
   image,
   footer,
+  buttons = [],
 }: {
   text: string
   variables: string[]
   header?: string | null
   image?: string | null
   footer?: string | null
+  buttons?: string[]
 }) {
   const body = text ? renderPreview(text, variables.map((v) => v.replaceAll('{nombre}', 'Juan') || '…')) : ''
   return (
@@ -45,6 +47,17 @@ export default function WhatsAppPreview({
               {body}
               {footer && <p className="mt-1.5 text-[11px] text-neutral-400">{footer}</p>}
               <p className="mt-1 text-right text-[10px] text-neutral-400">10:30</p>
+              {buttons.filter((b) => b.trim()).map((b, i) => (
+                <p
+                  key={i}
+                  className="-mx-3 mt-1.5 flex items-center justify-center gap-1.5 border-t border-neutral-100 pt-2 text-[13px] font-medium text-sky-600 last:-mb-0.5"
+                >
+                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+                    <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+                  </svg>
+                  {b}
+                </p>
+              ))}
             </div>
           ) : (
             <p className="px-4 pb-20 text-center text-xs text-neutral-400">Elegí una plantilla para ver cómo le llega al cliente.</p>

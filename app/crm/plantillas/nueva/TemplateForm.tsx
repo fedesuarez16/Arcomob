@@ -2,7 +2,15 @@
 
 import { useRouter } from 'next/navigation'
 import { useMemo, useRef, useState } from 'react'
-import { toTemplateName, validateDraft, variableNumbers, type TemplateCategory } from '@/lib/crm/template-draft'
+import {
+  MAX_BUTTON_TEXT,
+  MAX_BUTTONS,
+  toTemplateName,
+  validateDraft,
+  variableNumbers,
+  type TemplateButton,
+  type TemplateCategory,
+} from '@/lib/crm/template-draft'
 import { PlusIcon } from '../../icons'
 import ImageUpload from '../../ImageUpload'
 import { buttonClass, cardClass, inputClass, secondaryButtonClass } from '../../ui'
@@ -51,6 +59,7 @@ export default function TemplateForm() {
   const [headerImage, setHeaderImage] = useState('')
   const [body, setBody] = useState('')
   const [footer, setFooter] = useState('')
+  const [buttons, setButtons] = useState<TemplateButton[]>([])
   const [examples, setExamples] = useState<string[]>([])
   const [showErrors, setShowErrors] = useState(false)
   const { run, isPending, error } = useAction()
@@ -64,6 +73,7 @@ export default function TemplateForm() {
     headerImage: headerType === 'image' ? headerImage : '',
     body,
     footer,
+    buttons,
     examples,
   }
   const errors = [
@@ -278,6 +288,51 @@ export default function TemplateForm() {
             />
             <p className={hint}>Recomendado en marketing: el CRM ya da de baja a quien responde BAJA o STOP.</p>
           </div>
+
+          <div>
+            <p className={label}>
+              Botones con link <span className="font-normal text-neutral-400">(opcional, hasta {MAX_BUTTONS})</span>
+            </p>
+            <div className="space-y-2">
+              {buttons.map((b, i) => (
+                <div key={i} className="grid gap-2 sm:grid-cols-[12rem_1fr_auto]">
+                  <input
+                    value={b.text}
+                    onChange={(e) => setButtons((prev) => prev.map((x, idx) => (idx === i ? { ...x, text: e.target.value } : x)))}
+                    maxLength={MAX_BUTTON_TEXT}
+                    placeholder="Ver catálogo"
+                    aria-label={`Texto del botón ${i + 1}`}
+                    className={`${inputClass} w-full`}
+                  />
+                  <input
+                    value={b.url}
+                    onChange={(e) => setButtons((prev) => prev.map((x, idx) => (idx === i ? { ...x, url: e.target.value } : x)))}
+                    placeholder="https://www.arcomob.com/productos/revestimientos-luminicos"
+                    aria-label={`Link del botón ${i + 1}`}
+                    className={`${inputClass} w-full`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setButtons((prev) => prev.filter((_, idx) => idx !== i))}
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-400 hover:bg-brand-50 hover:text-brand-700"
+                  >
+                    Quitar
+                  </button>
+                </div>
+              ))}
+            </div>
+            {buttons.length < MAX_BUTTONS && (
+              <button
+                type="button"
+                onClick={() => setButtons((prev) => [...prev, { text: '', url: 'https://' }])}
+                className="mt-2 inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-neutral-600 ring-1 ring-inset ring-neutral-200 hover:ring-neutral-400"
+              >
+                <PlusIcon className="h-3 w-3" />
+                Agregar botón
+              </button>
+            )}
+            <p className={hint}>El botón abre el link (ej: el catálogo). Texto de hasta {MAX_BUTTON_TEXT} caracteres.</p>
+          </div>
         </section>
 
         {/* Errores + acciones */}
@@ -309,6 +364,7 @@ export default function TemplateForm() {
           header={draft.header}
           image={headerType === 'image' ? headerImage : null}
           footer={footer}
+          buttons={buttons.map((b) => b.text)}
         />
         <div className="mt-5 space-y-2 rounded-xl bg-white p-4 text-xs text-neutral-500 ring-1 ring-neutral-200">
           <p className="font-semibold text-neutral-700">Para que Meta la apruebe</p>

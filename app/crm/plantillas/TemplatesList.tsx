@@ -88,6 +88,11 @@ export default function TemplatesList({ templates }: { templates: ManagedTemplat
                 {t.header && <p className="mb-1 font-semibold text-neutral-900">{t.header}</p>}
                 <p className="line-clamp-5 whitespace-pre-wrap break-words">{t.body}</p>
                 {t.footer && <p className="mt-1.5 text-[11px] text-neutral-400">{t.footer}</p>}
+                {t.buttons.map((b) => (
+                  <p key={b} className="mt-1.5 border-t border-neutral-200 pt-1.5 text-center text-xs font-medium text-sky-600">
+                    🔗 {b}
+                  </p>
+                ))}
               </div>
 
               {t.reason && (

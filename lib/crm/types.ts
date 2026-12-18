@@ -135,6 +135,7 @@ export type ManagedTemplate = WhatsAppTemplate & {
   reason: string | null
   header: string | null
   footer: string | null
+  buttons: string[]
   updatedAt: string | null
 }
 

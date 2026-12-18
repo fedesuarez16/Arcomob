@@ -67,7 +67,13 @@ type RawTemplate = {
   qualityRating?: string
   updateTime?: string
   createTime?: string
-  components?: { type: string; text?: string; format?: string; example?: { header_url?: string[] } }[]
+  components?: {
+    type: string
+    text?: string
+    format?: string
+    example?: { header_url?: string[] }
+    buttons?: { type: string; text?: string; url?: string }[]
+  }[]
 }
 
 async function fetchAllTemplates(): Promise<RawTemplate[]> {
@@ -112,6 +118,7 @@ export async function listTemplatesWithStatus(): Promise<ManagedTemplate[]> {
       reason: t.reason && t.reason !== 'NONE' ? t.reason : null,
       header: t.components?.find((c) => c.type === 'HEADER' && c.format === 'TEXT')?.text ?? null,
       footer: t.components?.find((c) => c.type === 'FOOTER')?.text ?? null,
+      buttons: (t.components?.find((c) => c.type === 'BUTTONS')?.buttons ?? []).map((b) => b.text ?? '').filter(Boolean),
       updatedAt: t.updateTime ?? t.createTime ?? null,
     }))
     .sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''))

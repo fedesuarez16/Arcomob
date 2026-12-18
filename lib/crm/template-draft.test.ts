@@ -9,6 +9,7 @@ const draft = (over: Partial<TemplateDraft> = {}): TemplateDraft => ({
   body: 'Hola {{1}}, ¿pudiste ver el presupuesto de revestimientos?',
   footer: '',
   headerImage: '',
+  buttons: [],
   examples: ['Juan'],
   ...over,
 })
@@ -71,6 +72,34 @@ describe('validateDraft', () => {
     expect(validateDraft(draft({ headerImage: 'https://x.com/a.gif' }))).toContain(msg)
   })
 
+  it('acepta hasta 2 botones con link https', () => {
+    const buttons = [
+      { text: 'Ver catálogo', url: 'https://www.arcomob.com/productos/revestimientos-luminicos' },
+      { text: 'Ver molduras', url: 'https://www.arcomob.com/productos/molduras' },
+    ]
+    expect(validateDraft(draft({ buttons }))).toEqual([])
+  })
+
+  it('valida texto y link de los botones', () => {
+    const ok = 'https://arcomob.com'
+    expect(validateDraft(draft({ buttons: [{ text: '', url: ok }] }))).toContain('Cada botón necesita un texto.')
+    expect(validateDraft(draft({ buttons: [{ text: 'x'.repeat(26), url: ok }] }))).toContain(
+      'El texto de un botón no puede superar los 25 caracteres.',
+    )
+    expect(validateDraft(draft({ buttons: [{ text: 'Ver', url: 'arcomob.com' }] }))).toContain(
+      'El link de cada botón tiene que empezar con https://',
+    )
+    expect(validateDraft(draft({ buttons: [{ text: 'Ver', url: 'https://a.com/{{1}}' }] }))).toContain(
+      'El link de cada botón tiene que empezar con https://',
+    )
+    expect(
+      validateDraft(draft({ buttons: [1, 2, 3].map((n) => ({ text: `B${n}`, url: ok })) })),
+    ).toContain('Podés poner hasta 2 botones.')
+    expect(validateDraft(draft({ buttons: [{ text: 'Ver', url: ok }, { text: 'ver', url: ok }] }))).toContain(
+      'Los botones no pueden tener el mismo texto.',
+    )
+  })
+
   it('no deja texto e imagen de encabezado a la vez', () => {
     expect(validateDraft(draft({ header: 'Hola', headerImage: 'https://x.com/a.png' }))).toContain(
       'El encabezado es texto o imagen, no las dos cosas.',
@@ -98,6 +127,17 @@ describe('buildCreatePayload', () => {
       { type: 'HEADER', format: 'TEXT', text: 'Novedades' },
       { type: 'BODY', text: 'Llegaron nuevos colores.' },
     ])
+  })
+
+  it('agrega los botones de link al final', () => {
+    const payload = buildCreatePayload(
+      draft({ footer: 'ArcoMob', buttons: [{ text: ' Ver catálogo ', url: ' https://arcomob.com/catalogo ' }] }),
+      'w',
+    )
+    expect(payload.components.at(-1)).toEqual({
+      type: 'BUTTONS',
+      buttons: [{ type: 'URL', text: 'Ver catálogo', url: 'https://arcomob.com/catalogo' }],
+    })
   })
 
   it('con imagen arma HEADER IMAGE con header_url de ejemplo', () => {

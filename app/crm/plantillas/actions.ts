@@ -27,6 +27,9 @@ function sanitize(input: TemplateDraft): TemplateDraft {
     body: str(input?.body, 2000),
     footer: str(input?.footer, 200),
     headerImage: str(input?.headerImage, 2048),
+    buttons: Array.isArray(input?.buttons)
+      ? input.buttons.slice(0, 5).map((b) => ({ text: str(b?.text, 100), url: str(b?.url, 2048) }))
+      : [],
     examples: Array.isArray(input?.examples) ? input.examples.slice(0, 20).map((e) => str(e, 200)) : [],
   }
 }

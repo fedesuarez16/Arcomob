@@ -3,6 +3,7 @@
 // Reglas de Meta: nombre en minúsculas/números/_, variables {{1}}..{{n}} consecutivas con ejemplo,
 // el cuerpo no puede empezar ni terminar con variable, encabezado y pie ≤ 60 caracteres.
 // El encabezado es texto (`header`) o imagen (`headerImage`, URL pública ya subida), no las dos cosas.
+// Botones: solo de link fijo (Meta los guarda en la plantilla; no se mandan en cada envío). Máx. 2, texto ≤ 25.
 import { isTemplateImageUrl } from './media'
 
 export const TEMPLATE_CATEGORIES = ['MARKETING', 'UTILITY'] as const
@@ -16,7 +17,22 @@ export type TemplateDraft = {
   body: string
   footer: string
   headerImage: string
+  buttons: TemplateButton[]
   examples: string[]
+}
+
+export type TemplateButton = { text: string; url: string }
+
+export const MAX_BUTTONS = 2
+export const MAX_BUTTON_TEXT = 25
+
+function isStaticHttpsUrl(value: string): boolean {
+  if (/\{\{\d+\}\}/.test(value) || value.length > 2000) return false
+  try {
+    return new URL(value).protocol === 'https:'
+  } catch {
+    return false
+  }
 }
 
 const NAME_RE = /^[a-z0-9_]{1,512}$/
@@ -66,6 +82,13 @@ export function validateDraft(d: TemplateDraft): string[] {
     if (d.header.trim()) errors.push('El encabezado es texto o imagen, no las dos cosas.')
     if (!isTemplateImageUrl(d.headerImage.trim())) errors.push('La imagen tiene que ser un JPG o PNG subido (URL https).')
   }
+
+  if (d.buttons.length > MAX_BUTTONS) errors.push(`Podés poner hasta ${MAX_BUTTONS} botones.`)
+  const texts = d.buttons.map((b) => b.text.trim())
+  if (texts.some((t) => !t)) errors.push('Cada botón necesita un texto.')
+  if (texts.some((t) => t.length > MAX_BUTTON_TEXT)) errors.push(`El texto de un botón no puede superar los ${MAX_BUTTON_TEXT} caracteres.`)
+  if (new Set(texts.map((t) => t.toLowerCase())).size < texts.length) errors.push('Los botones no pueden tener el mismo texto.')
+  if (d.buttons.some((b) => !isStaticHttpsUrl(b.url.trim()))) errors.push('El link de cada botón tiene que empezar con https://')
   if (d.footer.trim().length > MAX_SHORT) errors.push(`El pie no puede superar los ${MAX_SHORT} caracteres.`)
   if (/\{\{\d+\}\}/.test(d.footer)) errors.push('El pie no puede tener variables.')
   return errors
@@ -76,6 +99,7 @@ type Component =
   | { type: 'HEADER'; format: 'IMAGE'; example: { header_url: string[] } }
   | { type: 'BODY'; text: string; example?: { body_text: string[][] } }
   | { type: 'FOOTER'; text: string }
+  | { type: 'BUTTONS'; buttons: { type: 'URL'; text: string; url: string }[] }
 
 export function buildCreatePayload(d: TemplateDraft, wabaId: string) {
   const body = d.body.trim()
@@ -92,5 +116,11 @@ export function buildCreatePayload(d: TemplateDraft, wabaId: string) {
       : { type: 'BODY', text: body },
   )
   if (d.footer.trim()) components.push({ type: 'FOOTER', text: d.footer.trim() })
+  if (d.buttons.length) {
+    components.push({
+      type: 'BUTTONS',
+      buttons: d.buttons.map((b) => ({ type: 'URL', text: b.text.trim(), url: b.url.trim() })),
+    })
+  }
   return { wabaId, name: d.name, language: d.language, category: d.category, components }
 }
